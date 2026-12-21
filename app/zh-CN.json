@@ -1,0 +1,54 @@
+{
+  "index.html": {
+    "<html lang=\"en\">": "<html lang=\"zh-CN\">",
+    "Modern Combat 2: Black Pegasus (WebAssembly)": "现代战争 2 · 黑色飞马"
+  },
+  "main.js": {
+    "Error: ": "出错了，",
+    "Game exited.": "游戏已退出。",
+    "Select your APK and game data ZIP. Your browser must allow local storage.": "请选择 APK 和数据包 ZIP，并允许使用本机存储。",
+    "This browser does not support the game's canvas workers. Try a current version of Chrome, Edge, or Firefox.": "当前 WebView 不支持后台画布渲染，请更新系统 WebView。",
+    "Reload to retry": "重新启动后重试",
+    " Reload the page to retry.": " 请重新打开启动器再试。",
+    "The game data ZIP does not contain the intro video.": "数据包中缺少开场视频。",
+    "Could not load the intro converter: ": "无法加载开场视频转换组件。",
+    "Video conversion failed (code ${code}).": "视频转换失败（错误码 ${code}）。",
+    "The converted intro could not be played.": "无法播放转换后的开场视频。",
+    "Click the video to play the intro.": "轻触视频播放开场动画。"
+  },
+  "worker.js": {
+    "Browser storage is unavailable: ${e.message}. Game progress will not be saved.": "本机存储不可用，进度将无法保存。${e.message}",
+    "Could not read saved game progress from browser storage.": "无法读取本机存档。",
+    "Save transaction aborted": "保存中断，进度可能未写入。",
+    "Could not save game progress in browser storage.": "无法将游戏进度保存到本机。",
+    "Could not save game progress: ": "无法保存游戏进度。",
+    "Cannot load game archive ${path} (${response.status}). Reimport your game files.": "无法加载 ${path}（${response.status}），请重新导入游戏文件。",
+    "Cannot load engine": "无法加载运行引擎",
+    "Cannot load game library": "无法加载游戏程序库"
+  },
+  "saves.js": {
+    "Cannot open saved games": "无法打开存档。",
+    "Saved games are open in another tab": "存档正被另一个窗口使用。"
+  },
+  "local-game.js": {
+    "This file is not a supported ZIP archive": "无法识别压缩包，请检查文件格式。",
+    "ZIP64 archives are not supported": "暂不支持 ZIP64 压缩包。",
+    "Invalid ZIP directory": "ZIP 目录损坏。",
+    "Encrypted ZIP entries are not supported": "暂不支持加密压缩包。",
+    "Invalid ZIP entry: ": "ZIP 中的文件无效，",
+    "The selected archive is incomplete": "压缩包不完整，请确认下载已完成。",
+    "The selected file could not be read completely": "所选文件未能完整读取。",
+    "Your browser cannot unpack ZIP files. Try a current Chrome or Edge browser.": "无法解压 ZIP，请更新系统 WebView。",
+    "Unsupported ZIP compression for ": "不支持此文件的压缩方式，",
+    "The archive entry exceeds its expected size": "解压后的文件超过预期大小。",
+    "Could not unpack archive entry: ": "解压失败。",
+    "Incomplete ZIP entry: ": "压缩包中的文件不完整，",
+    "Could not read the selected ${label}: ": "无法读取所选的 ${label}。",
+    "The selected files do not contain the expected game library and data": "缺少游戏程序库或数据，请选择配套的 1.0.5 版 APK 和 ZIP。",
+    "The data archive contains an invalid path": "数据包内含无效路径。",
+    "Could not read ${entry.name} from the selected ${file === apk ? 'APK' : 'data ZIP'}: ": "无法从 ${file === apk ? 'APK' : '数据包 ZIP'} 读取 ${entry.name}。",
+    "Browser storage is full; free space and retry.": "本机存储空间不足，请清理空间后重试。",
+    "Could not save ${entry.name} in browser storage: ": "无法在本机保存 ${entry.name}。",
+    "'data ZIP'": "'数据包 ZIP'"
+  }
+}

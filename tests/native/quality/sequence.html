@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RetroDroid · 真机连续帧</title>
+<style>
+*{box-sizing:border-box}
+body{background:#0e1419;color:#edf3f6;font:15px/1.6 "Microsoft YaHei",sans-serif;margin:0}
+main{width:min(94vw,1280px);margin:3vh auto}
+header,nav,footer,.group{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+small{color:#88d6bf;letter-spacing:2px;font-size:12px}
+h1{font-size:clamp(22px,3vw,30px);line-height:1.4;margin:3px 0}
+nav{border-top:1px solid #2b3e45;padding-top:14px;margin:15px 0 12px}
+button,a{font:inherit;font-size:14px;color:#d3e4e8;border:1px solid #354954;background:#19262f;border-radius:6px;cursor:pointer;padding:6px 12px;text-decoration:none}
+button:hover,a:hover{border-color:#70ccba}button[aria-pressed=true]{background:#91e4ca;border-color:#91e4ca;color:#102826;font-weight:bold}
+button:disabled{opacity:.38;cursor:default}
+#view{position:relative;overflow:hidden;border-radius:7px;touch-action:pan-y;--pct:48%;line-height:0}
+#view.drag{cursor:ew-resize}
+img{width:100%;height:auto;user-select:none;pointer-events:none}
+#left{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--pct)) 0 0)}
+#line{position:absolute;left:var(--pct);background:#fff;top:0;height:100%;width:2px;box-shadow:0 0 3px #000a}
+#line:after{content:"↔";background:white;position:absolute;top:50%;color:#142329;
+font-size:21px;text-align:center;border-radius:50%;line-height:36px;width:36px;transform:translate(-50%,-50%)}
+input{width:100%;accent-color:#91e4ca;margin:15px 0 0}
+#label,footer,p{font-size:14px;color:#b9cbd4}footer{margin:13px 0 0}
+#legend{flex:1;min-width:230px}p{padding-top:12px;border-top:1px solid #2b3e45;color:#8198a5}
+@media(max-width:680px){button,a,#label,footer,p{font-size:12px}button,a{padding:5px 8px}}
+[hidden]{display:none!important}
+.results{overflow:auto;margin:14px 0 6px}
+table{width:100%;font-variant-numeric:tabular-nums;font-size:14px;border-collapse:collapse;white-space:nowrap}
+td,th{text-align:right;padding:9px 14px;border-bottom:1px solid #2b3e45}
+th:first-child{text-align:left}thead{background:#19262f;color:#b9cbd4}
+tr.chosen{background:#1b3937;color:#99edd4}tr[data-mode=base]{color:#dbe7f0;font-weight:600}
+.notes{font-size:13px;line-height:1.8;color:#a1bac8;margin-bottom:24px}
+h2{font-size:19px;margin:22px 0 5px}
+</style>
+<main>
+<header><div><small>RETRODROID　 /　MC2　 /　ANDROID ARM64</small><h1>油井关卡 · 连续帧实测</h1></div>
+<div class="group" id="scenes">
+<button id="3900">持枪</button><button id="4020">连发</button>
+<button id="4210">转向 1</button><button id="4260">转向 2</button>
+<button id="4309">转向 3</button><button id="4359">转向 4</button><button id="4400">关闭后</button></div></header>
+<nav><div class="group" id="modes"><button id="both">合并效果</button><button id="filter">仅过滤</button><button id="aa">仅抗锯齿</button></div><div id="label"></div></nav>
+<div id="view"><img id="right" alt="选中视图"><img id="left" alt="对照画面"><div id="line"></div></div>
+<input id="slider" type="range" min="0" max="1000" value="480" aria-label="对比分界线">
+<footer><div id="legend" aria-live="polite"></div><div class="group"><a id="large" target="_blank">打开原尺寸</a><a href="sequence.txt" target="_blank">查看统计</a></div></footer>
+<p>M610BB · 1280 × 720 · 四次独立离屏回放，每次采样 650 帧。分界线左侧始终为同一帧的原版。画面一致时可在统计中核对回退状态。帧耗时包含 GPU 同步，不代表手机显示帧率。</p>
+<!--TEMPORAL-->
+</main>
+<script>
+const $=id=>document.getElementById(id),view=$('view'),slider=$('slider');
+let shot='3900',mode='both';
+const flags=/*FRAME_FLAGS*/{};
+if(Object.values(flags).some(f=>f.diff)){
+ const warning=document.createElement('div');
+ warning.textContent='诊断结果 · 回退校验未通过。选择连发及前两次转向查看差异数量。';
+ warning.style.color='#ffb481';document.querySelector('nav').before(warning);
+}
+function show(){
+ for(const row of document.querySelectorAll('tr[data-mode]'))row.classList.toggle('chosen',row.dataset.mode===mode);
+ for(const b of document.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.id===shot||b.id===mode));
+ $('right').src=$('large').href=mode+'-'+shot+'.png';
+ $('left').src='base-'+shot+'.png';
+ view.classList.add('drag');
+ const f=flags[mode+'-'+shot], active=[f.af?'过滤 '+f.af+' 次':'',f.aa?'抗锯齿':''].filter(Boolean);
+ $('label').textContent='第 '+shot+' 帧　 /　左　原版　 /　右　'+$(mode).textContent;
+ $('legend').textContent=active.length?'当前帧已应用'+active.join('、')+'。拖动白线观察格栅、扶手和远处轮廓。':
+ shot==='4400'?'关闭增强 30 帧后，四个模式与原版逐字节一致。':'当前帧已回退，未对画面应用增强。';
+ if(f.diff)$('legend').textContent='本帧跳过增强，仍检测到 '+f.diff+' 个差异像素，未通过回退校验。';
+}
+for(const b of document.querySelectorAll('#scenes button'))b.onclick=()=>{shot=b.id;show()};
+for(const b of document.querySelectorAll('#modes button'))b.onclick=()=>{mode=b.id;show()};
+slider.oninput=()=>view.style.setProperty('--pct',slider.value/10+'%');
+function move(e){const r=view.getBoundingClientRect();slider.value=1000*(e.clientX-r.left)/r.width;slider.oninput()}
+view.onpointerdown=e=>{if(!slider.hidden){view.setPointerCapture(e.pointerId);move(e)}};
+view.onpointermove=e=>{if(view.hasPointerCapture(e.pointerId))move(e)};
+show();
+</script></html>

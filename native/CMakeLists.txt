@@ -1,0 +1,5 @@
+cmake_minimum_required(VERSION 3.22)
+project(Mc2Check LANGUAGES C)
+add_library(abi_check SHARED check.c)
+target_link_libraries(abi_check PRIVATE GLESv2 android)
+target_compile_options(abi_check PRIVATE -Wall -Werror)

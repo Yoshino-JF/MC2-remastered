@@ -1,0 +1,64 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MC2 · B 组试制工位</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101820;color:#e9f1f4;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif}main{max-width:1100px;padding:26px;margin:auto}h1,h2,p{margin:6px 0 14px}h1{font-size:30px}h2{font-size:19px}small,summary,label{color:#a8bdcc}a,strong{color:#8ae4c8}section{background:#192733;padding:20px;border:1px solid #304656;border-radius:12px;margin:16px 0}select,button,input,textarea{font:inherit;background:#13212c;color:inherit;padding:8px 10px;border:1px solid #4c6474;border-radius:6px;max-width:100%}button,select{cursor:pointer}button[aria-pressed=true],.main{background:#8ae4c8;color:#102a23;font-weight:bold}nav{display:flex;gap:9px;align-items:center;flex-wrap:wrap}code{overflow-wrap:anywhere}textarea{display:block;width:100%;resize:vertical}#clock{font-size:18px;font-variant-numeric:tabular-nums}#swatch{display:inline-block;width:22px;height:22px;border:1px solid #bac9cc;vertical-align:middle}#notice{color:#ffcf82}#view{max-width:620px;width:100%;aspect-ratio:1;margin:12px auto;display:none;background-repeat:repeat;background-size:50% 50%}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}#attempts{width:88px} @media(max-width:680px){main{padding:12px}.grid{grid-template-columns:1fr}}
+</style><main>
+<small>MC2　/　材质协作　/　试制 01　·　全部在本机运行</small>
+<h1>从监狱外墙开始</h1>
+<p>先交 B03 一张。看过游戏内回放，再决定下一组。<a href="README.md">规范手册</a>　<a href="examples/B01-source.png">混凝土试稿</a>　<a href="examples/B02-source.png">钢平台试稿</a>　<a href="examples/bezel-553.png">瞄具按键稿</a></p>
+<section><nav><select id="task" aria-label="选择任务"></select><strong id="size"></strong><span id="swatch"></span><small id="rgb"></small></nav>
+<p id="brief"></p><code id="path"></code><p id="info"></p>
+<small>色块为整图均值，仅用于检查偏色。只有你手中的 1.0.5 资源匹配时，才能据此确认原布局。B07 和 B09 尚缺实机位，先做资料核对。</small></section>
+<section><h2>01　独立计时</h2><nav id="buttons"></nav><p id="clock"></p><small>三类时间互斥。生成期间若你在检查另一张，请暂停本单。切换任务、下载或关闭窗口前请先保存工单。页面不会联网或自动保存。</small></section>
+<section><h2>02　检查成稿</h2><input id="file" type="file" accept="image/png"><p id="result">选择准备交付的 PNG。这里只做快速预览，交付前仍需运行 work.py。</p>
+<nav><button id="single">整图</button><button id="tile">2 × 2 接缝</button><button id="black">黑底</button><button id="white">白底</button></nav><div id="view"></div></section>
+<section><h2>03　记录与回传</h2>
+<label>实际出图次数 <input type="number" id="attempts" min="1" value="1"></label>
+<div class="grid"><label>实物或材质参考、出处<textarea id="reference" rows="3"></textarea></label><label>处理步骤与可复现提示词<textarea id="method" rows="3"></textarea></label>
+<label>已检查的项目和结果<textarea id="review" rows="3"></textarea></label><label>待确认和返修项<textarea id="risk" rows="3" placeholder="例：尚未在游戏内确认"></textarea></label></div>
+<p id="notice"></p><button class="main" id="save">下载本项工单 JSON</button><p id="cmd"></p><small>只收同号 PNG 与 JSON。请将两份文件放入 return 文件夹，进入解压根目录运行上方命令。不会自动发送。</small></section></main>
+<script>
+const rows=__TASKS__.filter(r=>r.owner==='B'), el=id=>document.getElementById(id);
+let current=rows[0],mode=3,stamp=Date.now(),seconds=[0,0,0],url='',dirty=false;
+const names=['人工操作','等 AI 生成','自动处理','暂停'];
+function settle(now=Date.now()){if(mode<3){seconds[mode]+=Math.max(0,now-stamp)/1000;dirty=true}stamp=now}
+function draw(){el('clock').textContent=seconds.map((v,i)=>names[i]+' '+Math.round(v)+' 秒').join('　');[...el('buttons').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===mode)))}
+function change(i){settle();mode=i;draw()}
+function select(r){
+ current=r;el('size').textContent=r.side+' × '+r.side+' · '+(r.alpha?'RGBA 或 RGB 色层':'不透明 RGB');
+ el('brief').textContent=r.brief;el('rgb').textContent='平均 RGB '+r.mean.slice(0,3).join(' / ');
+ el('swatch').style.backgroundColor='rgb('+r.mean.slice(0,3).join(',')+')';
+ el('path').textContent=r.path;el('info').textContent='规划 '+r.minutes.join('–')+' 分钟　上传记录 '+(r.load_logs.join('、')||'待定位');
+ el('cmd').textContent='py -X utf8 work.py pack '+r.id;
+}
+for(const r of rows)el('task').append(new Option(r.id+'　'+r.title,r.id));
+names.forEach((s,i)=>{const b=document.createElement('button');b.textContent=s;b.onclick=()=>change(i);el('buttons').append(b)});
+for(const id of ['reference','method','review','risk','attempts'])el(id).oninput=()=>dirty=true;
+el('task').onchange=()=>{
+ if((dirty||mode<3)&&!confirm('有未保存的工时或记录。放弃并切换？')){el('task').value=current.id;return}
+ change(3);seconds=[0,0,0];dirty=false;draw();select(rows.find(r=>r.id===el('task').value));
+ for(const id of ['reference','method','review','risk','file'])el(id).value='';
+ el('attempts').value=1;el('view').style.display='none';el('result').textContent='请选择本项 PNG';el('notice').textContent='';
+};
+el('file').onchange=()=>{
+ const f=el('file').files[0];if(!f)return;
+ if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(f);
+ const image=new Image(),src=url;
+ image.onload=()=>{if(src!==url)return;const pass=image.width===current.side&&image.height===current.side&&f.name===current.id+'.png';
+ el('result').textContent=f.name+'　'+image.width+' × '+image.height+'　'+(pass?'文件名与尺寸相符':'请核对尺寸或文件名');
+ el('view').style.backgroundImage='url('+src+')';el('view').style.display='block'};
+ image.onerror=()=>{el('result').textContent='无法读取图片'};image.src=src;
+};
+el('single').onclick=()=>el('view').style.backgroundSize='100% 100%';el('tile').onclick=()=>el('view').style.backgroundSize='50% 50%';
+for(const k of ['black','white'])el(k).onclick=()=>el('view').style.backgroundColor=k;
+el('save').onclick=()=>{
+ change(3);
+ const [active_s,wait_s,machine_s]=seconds.map(Math.round),attempts=Number(el('attempts').value);
+ const o={id:current.id,base:current.sha256,active_s,wait_s,machine_s,attempts};
+ for(const k of ['reference','method','review','risk'])o[k]=el(k).value.trim();
+ if(!active_s||!Number.isInteger(attempts)||attempts<1||Object.values(o).includes('')){el('notice').textContent='请记录实际人工时间、出图次数并填写四项说明。';return}
+ const link=document.createElement('a');link.download=current.id+'.json';link.href=URL.createObjectURL(new Blob([JSON.stringify(o,null,2)],{type:'application/json'}));link.click();setTimeout(()=>URL.revokeObjectURL(link.href),3000);dirty=false;el('notice').textContent='已请求下载，请核对文件名和下载位置。'
+};
+window.onbeforeunload=e=>{if(dirty||mode<3){e.preventDefault();e.returnValue=''}};
+select(current);draw();setInterval(()=>{settle();draw()},500);
+</script></html>

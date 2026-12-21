@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>M16 · 材质试做</title>
+<style>
+*{box-sizing:border-box}body{background:#0c1216;color:#eef5f6;font:15px/1.6 "Microsoft YaHei",sans-serif;margin:0}main{width:min(1460px,94vw);margin:24px auto 44px}
+header,nav,.switch,.foot{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+small,footer,p{color:#a6b8c1}h1{font-size:27px;letter-spacing:1px;margin:4px 0}p{margin:0 0 12px}b{color:#8be5cd}header small{letter-spacing:2px}nav{margin:14px 0}
+button,a{font:inherit;cursor:pointer;color:#ccdbdf;background:#17242b;border:1px solid #344650;padding:6px 13px;border-radius:6px;text-decoration:none}
+button[aria-pressed=true]{background:#a1e9d3;color:#0c2020;border-color:#a1e9d3}button:hover,a:hover{border-color:#a1e9d3}
+.stage{display:block;position:relative;overflow:hidden;aspect-ratio:1830/1200;background:#0b0d10;cursor:ew-resize;touch-action:pan-y;user-select:none;--split:23%}
+.stage img{position:absolute;width:100%;height:100%;inset:0;pointer-events:none}
+#before{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+#line{position:absolute;inset:0 auto 0 var(--split);width:2px;background:white;box-shadow:0 0 8px #0009}
+#line:after{content:"◀　▶";white-space:nowrap;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);border-radius:22px;padding:6px 10px;background:#f2f8f6;color:#0c2020;font-size:12px}
+.tag{position:absolute;top:14px;left:14px;background:#101820df;padding:5px 11px;border-radius:4px;font-size:14px;pointer-events:none}
+#right{left:auto;right:14px;color:#b2ffe8}
+input{width:100%;margin:14px 0;accent-color:#90ebcd}footer{border-top:1px solid #344650;margin-top:22px;padding-top:14px;font-size:14px}
+@media(max-width:680px){body,button,.tag,a{font-size:12px}button,a{padding:5px 8px}.switch{gap:5px}.tag{top:5px;left:5px;padding:3px 5px}#right{right:5px}}
+</style>
+<main>
+<header><div><small>MC2　/　A01　 ·　桌面回放</small><h1>M16　材质试做</h1></div>
+<div class="switch"><button id="rifle">持枪 · 3900 帧</button><button id="burst">连发 · 4020 帧</button></div></header>
+<nav><div class="switch"><button id="all">整体变化</button><button id="body">只看枪身</button><button id="panel">只看瞄具</button></div><small>同一帧 · 图集 2048² · 屏幕原尺寸裁切</small></nav>
+<div class="stage" id="stage"><img id="after" alt="试做画面"><img id="before" alt="对照画面"><div id="line"></div><span class="tag" id="left"></span><span class="tag" id="right"></span></div>
+<input type="range" min="0" max="1000" value="230" aria-label="左右对比位置" id="slider">
+<div class="foot"><span id="desc"></span><div class="switch"><a id="source" target="_blank">左图原尺寸</a><a id="result" target="_blank">右图原尺寸</a><a href="metrics.txt" target="_blank">差异统计</a></div></div>
+<footer>在图中左右拖动，或用滑杆和方向键比对。建议先看“只看枪身”，观察瞄具外框、底座和护木的细微表面变化。三组均使用相同的 2× 锐化和手臂处理。瞄具采用此前的 553 按键样稿，枪身使用新生成的四种表面样板，保留旧模型轮廓与原有明暗。<br>仅验证第二关第一人称持枪与连发，另用第一关手枪检查误替换。尚未覆盖拾取模型、其他枪型及手机实机。</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let shot='rifle',mode='all';
+const choices={all:['sharp2','material2','包含按键背板与枪身材质。'],body:['panel2','material2','只比较枪身微纹理，左右使用同一块背板。'],panel:['sharp2','panel2','只比较瞄具背板，枪身处理一致。']};
+const title={sharp2:'2× 锐化',panel2:'加 553 背板',material2:'背板 ＋ 枪身材质'};
+function refresh(){
+ const [a,b,desc]=choices[mode];
+ $('before').src=$('source').href=shot+'-'+a+'.png';
+ $('after').src=$('result').href=shot+'-'+b+'.png';
+ $('left').textContent=title[a];$('right').textContent=title[b];$('desc').textContent=desc;
+ for(const id of ['rifle','burst','all','body','panel'])$(id).setAttribute('aria-pressed',String(id===shot||id===mode));
+}
+for(const id of ['rifle','burst'])$(id).onclick=()=>{shot=id;refresh()};
+for(const id in choices)$(id).onclick=()=>{mode=id;refresh()};
+$('slider').oninput=()=>$('stage').style.setProperty('--split',$('slider').value/10+'%');
+function setSplit(e){let r=$('stage').getBoundingClientRect();$('slider').value=(e.clientX-r.left)*1000/r.width;$('slider').oninput()}
+$('stage').onpointerdown=e=>{$('stage').setPointerCapture(e.pointerId);setSplit(e)};
+$('stage').onpointermove=e=>{if($('stage').hasPointerCapture(e.pointerId))setSplit(e)};
+refresh();
+</script></html>

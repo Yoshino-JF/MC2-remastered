@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MC2 · 后处理真机对照</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0f161b;color:#edf2f4;font:16px/1.6 system-ui,sans-serif}
+main{max-width:1344px;margin:auto;padding:24px clamp(12px,3vw,32px)}
+header,nav,.labels{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+header,.labels{justify-content:space-between}h1{font-size:clamp(23px,3vw,32px);margin:0}
+small,.labels,p{color:#adbdc6}small{font-size:12px;letter-spacing:.13em}
+button{font:inherit;border:1px solid #485963;border-radius:6px;padding:5px 12px;background:#18232b;color:#edf3f5;cursor:pointer}
+button[aria-pressed=true]{color:#06232d;background:#85dec9;border-color:#85dec9}
+#shots button[aria-pressed=true]{color:#fff;background:#314653;border-color:#6c8b9a}
+#filters{margin-top:15px}
+figure{position:relative;aspect-ratio:16/9;margin:16px 0 8px;overflow:hidden;cursor:ew-resize;touch-action:pan-y;background:#000}
+img{position:absolute;width:100%;height:100%;user-select:none;pointer-events:none}
+#left{clip-path:inset(0 calc(100% - var(--pos)) 0 0)}
+figure:after{content:"";position:absolute;left:var(--pos);top:0;bottom:0;width:2px;background:#80ffe4}
+input{width:100%;accent-color:#70e3c6;margin:5px 0}
+a{color:#85dec9;text-underline-offset:4px}a[download]{margin-left:auto}
+#hint{color:#f3f7f8;margin-bottom:5px}footer{font-size:14px;color:#9bafb9;margin-top:12px}
+</style>
+<main>
+<small>RETRODROID　 /　MC2　 /　ANDROID ARM64　 /　1280 × 720</small>
+<header><h1>后处理真机对照</h1><nav id="shots" aria-label="画面"></nav></header>
+<nav id="filters" aria-label="效果"></nav>
+<figure style="--pos:50%"><img id="right" alt="处理结果"><img id="left" alt="原版"></figure>
+<div class="labels"><span>左侧 · 原版</span><span id="name"></span></div>
+<input type="range" aria-label="原版显示比例" min="0" max="100" value="50">
+<nav><button data-x="100">只看原版</button><button data-x="50">左右对比</button><button data-x="0">只看效果</button><a download id="full">保存效果原图</a></nav>
+<p id="hint"></p>
+<footer>每组使用同一帧的离屏画面。组合包含锐化、泛光和 LUT。两种抗锯齿分开测试。未叠加纹理增强。<br>枪械近景、远景和检测到的叠加层保留原图。<a href="effects.txt">查看真机计时和逐像素校验</a></footer>
+</main>
+<script>
+const $=s=>document.querySelector(s),view=$('figure'),bar=$('input');
+const scenes=[3900,4309,4359], names=['持枪','转向一','转向二'];
+const choices=[
+ ['fx','三项组合','观察背景的亮暗关系、色彩与局部细节，拖动分界线来回比较。'],
+ ['sharp','自适应锐化','看格栅、墙面和细线的局部反差，留意轮廓外是否出现白边。'],
+ ['lut','LUT 调色','观察阴影里的层次和亮部颜色。这次使用较轻的暖色预设。'],
+ ['bloom','Bloom 泛光','比较亮点附近的光晕。暗场变化较小，界面文字不参与发光。'],
+ ['aa','完整抗锯齿','比较背景斜边的阶梯，注意细线是否变软。'],
+ ['lite','轻量抗锯齿','只处理反差较大的拐角，检查斜线与细小结构的保留程度。']
+];
+let frame=3900,filter=0;
+function move(x){bar.value=x;view.style.setProperty('--pos',bar.value+'%')}
+function render(){
+ const [key,label,hint]=choices[filter];
+ $('#left').src='base-'+frame+'.png';$('#right').src=key+'-'+frame+'.png';
+ $('#full').href=$('#right').src;$('#hint').textContent=hint;$('#name').textContent='右侧 · '+label;
+ for(const [i,b] of [...$('#shots').children].entries())b.setAttribute('aria-pressed',frame===scenes[i]);
+ for(const [i,b] of [...$('#filters').children].entries())b.setAttribute('aria-pressed',filter===i);
+}
+function add(id,label,on){const b=document.createElement('button');b.textContent=label;b.onclick=()=>{on();render()};$(id).append(b)}
+scenes.forEach((s,i)=>add('#shots',names[i],()=>frame=s));
+choices.forEach((c,i)=>add('#filters',c[1],()=>filter=i));
+render();
+bar.oninput=()=>move(bar.value);
+for(const b of document.querySelectorAll('[data-x]'))b.onclick=()=>move(b.dataset.x);
+function drag(e){const r=view.getBoundingClientRect();move(100*(e.clientX-r.left)/r.width)}
+view.onpointerdown=e=>{view.setPointerCapture(e.pointerId);drag(e)};
+view.onpointermove=e=>{if(view.hasPointerCapture(e.pointerId))drag(e)};
+</script></html>

@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MC2 · 贴图工作量估算</title>
+<style>
+*{box-sizing:border-box} body{color:#1b2d39;background:#f3f5f4;font:15px/1.6 "Microsoft YaHei",system-ui,sans-serif;margin:0}
+main{max-width:1120px;padding:24px;margin:auto}h1,h2,p{margin:0 0 12px}h1{font-size:clamp(24px,4vw,36px);letter-spacing:-1px}h2{font-size:19px}header,section{margin-bottom:18px}small,p,summary{color:#536575}
+section{background:white;border:1px solid #d6dfdd;border-radius:14px;padding:20px}.tabs,.opts,.totals{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.opts{margin:16px 0}
+button,input,select{font:inherit;color:inherit;border:1px solid #b6c6c4;border-radius:6px;background:white;padding:6px 10px}
+button,select,summary{cursor:pointer}button[aria-pressed=true]{background:#115d57;border-color:#115d57;color:white}input[type=number]{width:78px;padding:4px 6px}input[type=checkbox]{accent-color:#115d57}
+.totals{background:#123542;color:white;padding:18px 22px;border-radius:12px;margin:15px 0;gap:24px}.totals div{flex:1;min-width:135px}.totals strong{font-size:clamp(22px,3.2vw,32px);display:block;line-height:1.35;color:#9cf0d8}
+table{border-collapse:collapse;width:100%;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}td,th{border-bottom:1px solid #e5eaea;padding:8px 7px}td:first-child,th:first-child{text-align:left}th{color:#556974;font-size:13px}
+.scroll{overflow:auto}#files{max-height:420px}.file{border-top:1px solid #e5eaea;padding:9px 0;overflow-wrap:anywhere}code{color:#155d57}#status{color:#96461c}summary{padding:8px 0}#note{margin-top:12px}#note,b{color:#115d57}
+@media(max-width:650px){main{padding:12px}section{padding:12px}.totals{gap:12px;padding:14px}td,th{padding:6px 4px}}
+</style>
+<main>
+<header><small>MC2　/　1.0.5 本机资源　/　2026-12-18</small><h1>给整套贴图翻新，需要多久？</h1>
+<p>按内容去重。估算单位是一份图集或贴图，包含同图复用检查。切换方案将重置每张用时和工程工时。可直接改表中的数字。</p></header>
+<section><div class="tabs" id="tabs"></div><p id="note"></p>
+<div class="opts"><label><input id="includeUI" type="checkbox" checked> 游戏内 HUD 和菜单</label>
+<label><input id="includeAPK" type="checkbox"> 旧 APK 的资源 PNG</label>
+<label>每天投入 <input id="day" type="number" value="8" min="0.5" step="0.5" max="24"> 小时</label></div>
+<div class="totals"><div>纳入盘点<strong id="count"></strong></div><div>总人时<strong id="hours"></strong></div><div>单人工作日<strong id="days"></strong></div></div>
+<p id="status"></p>
+<div class="scroll"><table><thead><tr><th>工作类别</th><th>份数</th><th>较快 / 分钟</th><th>较慢 / 分钟</th><th>小计 / 人时</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="opts"><label>工具与接入 <input id="devL" type="number" min="0"> – <input id="devH" type="number" min="0"> 小时</label>
+<label>整体验收 <input id="qaL" type="number" min="0"> – <input id="qaH" type="number" min="0"> 小时</label></div>
+<p id="parts"></p>
+<details open><summary>怎样理解这个范围</summary>
+<p>较快和较慢均为规划假设，未用整批生产计时校准。每份工时含定位、处理、人工检查和常规返修。五张武器大图集单独计价。光照、遮蔽、反射等数据图主要验证，保留功能。透明边缘、平铺、动画序列和同图复用仍需检查。</p>
+<p>工程含资源映射、批处理、缓存、替换与回退。验收含分关抽检、设备内存和帧耗时。总人时不含无人值守生成、排队、外部服务费用、模型重建、全部机型适配和完整联机通关。按上下限分别相加，工作日向上取整。并行执行不能自动减半。</p></details>
+</section>
+<section><h2>从资源路径核对范围</h2>
+<p>3D 包 584 个路径归并为 552 份，其中 1 个空占位。游戏内 2D 包和 12 个 SWF 共 23 个位图条目，去重后 18 份。旧 APK 的 69 个 PNG 单列。分类依据路径、命名和通道信息，仍需复核实际用途。</p>
+<div class="opts"><select id="filter" aria-label="类别"></select><input id="query" placeholder="搜索路径，如 prison 或 m16" aria-label="搜索路径"><label><input type="checkbox" id="dup"> 只看复用</label><span id="hits"></span></div><div id="files"></div>
+</section>
+<small>范围为本机包内已识别的静态贴图，包含多人资源。未盘点运行时动态纹理、字体轮廓、视频、矢量图形或未知容器内部。SWF 高清位图按嵌入的 PVR 内容归并，普通位图按尺寸与解压后内容归并。文件内容不同的近似图仍分开计数。数据留在本机，刷新会重置参数。</small>
+</main>
+<script id="source" type="application/json">__CENSUS__</script>
+<script>
+const items=JSON.parse(document.getElementById('source').textContent);
+const rates={
+ atlas:['武器大图集',20,45,180,480,360,960],
+ close:['近景武器和手臂',8,20,45,120,90,240],
+ cast:['人物和载具',6,15,25,75,90,240],
+ world:['普通场景和物件',3,8,5,15,30,90],
+ cut:['透明、植被和贴花',6,15,10,30,45,120],
+ sky:['天空和任务场景图',5,15,10,35,30,90],
+ fx:['特效、发光和水面',4,12,8,20,25,75],
+ data:['数据图与辅助图',1,3,2,5,5,15],
+ ui:['游戏内界面图集',8,20,15,45,60,180],
+ apk:['旧 APK 资源 PNG',2,6,3,10,10,30]
+};
+const plans=[
+ ['批量增强','尽量保留原图。用统一算法处理，检查透明、平铺和明显伪影。',24,56,12,28],
+ ['重点重绘','近景按实物和 UV 逐件处理，角色和载具选择性重绘，普通环境批量增强。',32,72,24,56],
+ ['全面美术重绘','逐份处理可见美术贴图，包含考据、分区和返修。数据图继续按功能验证。',40,88,40,96]
+];
+const el=id=>document.getElementById(id);
+const counts={};for(const r of items)counts[r.group]=(counts[r.group]||0)+1;
+const labels={...Object.fromEntries(Object.entries(rates).map(([k,v])=>[k,v[0]])),empty:'空占位'};
+const fields=['devL','devH','qaL','qaH'];
+let selected=1;
+function plan(i){
+ selected=i;const a=plans[i];el('note').textContent=a[1];
+ [...el('tabs').children].forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+ fields.forEach((id,j)=>el(id).value=a[2+j]);
+ el('rows').innerHTML=Object.entries(rates).map(([key,v])=>'<tr id="row'+key+'"><td>'+v[0]+'</td><td>'+counts[key]+'</td>'+[0,1].map(j=>'<td><input aria-label="'+v[0]+(j?'较慢':'较快')+'" type="number" min="0" id="'+key+j+'" value="'+v[1+2*i+j]+'"></td>').join('')+'<td id="subtotal'+key+'"></td></tr>').join('');
+ update();
+}
+function update(){
+ let valid=true,n=0,low=0,high=0;
+ function num(id){const field=el(id),x=Number(field.value);if(!field.value||x<0||!Number.isFinite(x))valid=false;return x}
+ const show=(a,b)=>a.toFixed(1)+' – '+b.toFixed(1);
+ for(const key of Object.keys(rates)){
+  const skip=(key==='ui'&&!el('includeUI').checked)||(key==='apk'&&!el('includeAPK').checked);
+  el('row'+key).hidden=skip;if(skip)continue;
+  const a=num(key+0)*counts[key]/60,b=num(key+1)*counts[key]/60;
+  if(a>b)valid=false;
+  low+=a;high+=b;n+=counts[key];el('subtotal'+key).textContent=show(a,b);
+ }
+ const [l,h,q,r]=fields.map(num),d=num('day');
+ valid=valid&&l<=h&&q<=r&&d>=.5&&d<=24;
+ el('status').textContent=valid?'':'请填写非负数，较慢用时应不小于较快用时。每日投入范围为 0.5 到 24 小时。';
+ el('count').textContent=n+' 份';
+ el('parts').textContent=valid?'逐图 '+show(low,high)+' 小时，工程和整体验收 '+show(l+q,h+r)+' 小时。':'';
+ const totalL=low+l+q,totalH=high+h+r;
+ el('hours').textContent=valid?show(totalL,totalH):'—';
+ el('days').textContent=valid?Math.ceil(totalL/d-1e-9)+' – '+Math.ceil(totalH/d-1e-9):'—';
+}
+function search(){
+ const q=el('query').value.toLowerCase().trim(),group=el('filter').value,dup=el('dup').checked;
+ const match=items.filter(r=>(!group||group===r.group)&&(!dup||r.paths.length>1)&&r.paths.some(p=>p.toLowerCase().includes(q)));
+ el('hits').textContent=match.length+' 份';el('files').replaceChildren();
+ for(const row of match){
+  const div=document.createElement('div'),code=document.createElement('code');div.className='file';
+  code.textContent=row.paths.join(' · ');div.append(code,document.createElement('br'),labels[row.group]+'　'+row.w+' × '+row.h+'　'+row.paths.length+' 个路径');el('files').append(div);
+ }
+}
+plans.forEach((p,i)=>{const b=document.createElement('button');b.textContent=p[0];b.onclick=()=>plan(i);el('tabs').append(b)});
+el('filter').append(new Option('全部类别',''));for(const [k,v] of Object.entries(labels))el('filter').append(new Option(v,k));
+for(const id of ['query','filter','dup'])el(id).oninput=search;
+document.querySelector('section').oninput=update;plan(selected);search();
+</script>
+</html>

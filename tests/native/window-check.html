@@ -1,0 +1,50 @@
+<!doctype html><html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RetroDroid 窗口验证</title>
+<style>
+body{margin:0;background:#101914;color:#e2f1e5;font:16px system-ui;display:grid;place-content:center;min-height:100vh}
+main{max-width:38em;margin:0 36px} small{color:#a8c89c;letter-spacing:.09em}
+h1{font-size:28px}p{line-height:1.65}button{border:0;border-radius:6px;padding:12px 24px;margin-right:12px;font:inherit;background:#c7efab;color:#132117}
+#copy{background:#304739;color:#edfce8}button:disabled{opacity:.5}
+</style></head><body><main>
+<small>RETRODROID · 0.8.0 · 隔离测试</small>
+<h1>黑色飞马 · 窗口验证</h1>
+<p>使用独立测试存档和原版材质。仅从现有缓存读取游戏资源。</p>
+<p id="choice" hidden><button type="button" id="controls" aria-pressed="false">按键布局 · 原版</button></p>
+<button id="start">启动测试</button><button id="copy">复制测试日志</button><button id="clean" hidden>清理本轮测试</button>
+<p role="status" id="state">原生屏幕 · 60 FPS</p>
+</main><script type="module">
+import {checkCachedLibrary} from './cache-lab.js';
+const bridge=window.RetroPreview;
+const start=document.getElementById('start'), state=document.getElementById('state');
+const controls=document.getElementById('controls'), clean=document.getElementById('clean');
+const trial=typeof bridge.clearTrial==='function';
+document.getElementById('choice').hidden=clean.hidden=!trial;
+const layouts=['原版','放大 12.5%','独立开镜 125%','独立开镜 150%','独立开镜 175%'];
+let preset=0;
+controls.onclick=()=>{
+  if(!trial || start.disabled || controls.disabled)return;
+  preset=(preset+1)%layouts.length;
+  controls.setAttribute('aria-pressed',String(preset!==0));
+  controls.textContent='按键布局 · '+layouts[preset];
+  state.textContent=preset>=2?'双拇指按住时，用食指横划右上角武器栏切枪。':'原生屏幕 · 60 FPS';
+};
+clean.onclick=()=>{
+  if(!trial || start.disabled || clean.disabled)return;
+  state.textContent=bridge.clearTrial()?'本轮测试存档和设置已清理。':'未清理，请先退出测试。';
+};
+document.getElementById('copy').onclick=()=>bridge.copyLast();
+start.onclick=async()=>{
+  if(start.disabled)return;
+  start.disabled=controls.disabled=clean.disabled=true;
+  try{
+    let found=false;
+    state.textContent='正在校验本机缓存…';
+    await checkCachedLibrary({part:(p,b)=>bridge.part(p,b),open:ok=>{found=ok;}},caches,new URL('game/',location.href));
+    if(!found || !bridge.begin()){state.textContent='没有匹配的完整缓存，已停止测试。';return;}
+    const ready=trial?bridge.showMenu(preset):bridge.showMenu();
+    state.textContent=ready?'原生屏幕 · 60 FPS':'上一局正在退出，请稍后重试。';
+  }catch{state.textContent='窗口测试启动失败。';}
+  finally{bridge.cancel();start.disabled=controls.disabled=clean.disabled=false;}
+};
+</script></body></html>

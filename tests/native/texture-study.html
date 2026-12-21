@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MC2 · 材质对照</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:22px;max-width:1644px;background:#10151b;color:#f4f6f7;font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif}
+header,nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}h1{font-size:23px;margin:0 auto 0 0}small,p{color:#aebac5}
+button{font:inherit;font-size:14px;border:1px solid #43515c;color:inherit;background:#202932;padding:6px 13px;border-radius:7px;cursor:pointer}
+button[aria-pressed=true]{color:#042a29;background:#77e6cf;border-color:transparent;font-weight:bold}
+figure{position:relative;margin:12px 0;aspect-ratio:16/9;overflow:hidden;background:#171f26;border-radius:8px}
+figure img{position:absolute;width:100%;inset:0;display:block}#after{clip-path:inset(0 0 0 50%)}
+#bar{position:absolute;top:0;bottom:0;border-left:2px solid #77e6cf;left:50%;pointer-events:none}
+input{width:100%;accent-color:#77e6cf;margin:0}a{color:#77e6cf}nav{margin-top:15px}
+.labels{display:grid;grid-template-columns:repeat(5,1fr);text-align:center;font-size:14px;color:#c6d4df;margin-top:24px}
+#samples{width:100%;display:block}p{margin:9px 0}strong{color:white}
+</style>
+<header><h1>MC2　第一人称材质对照</h1><small>第二关 · 3840 × 2160 · 第 3900 帧 · 桌面 GLES2</small></header>
+<nav>左侧固定为原版　右侧
+<button data-key="cubic">2× 插值</button><button data-key="sharp2">2× 锐化</button><button data-key="sharp4">4× 锐化</button>
+<button data-key="edge2" aria-pressed="true">2× 沿边平滑</button>
+<a id="full" href="edge2.png" target="_blank">查看右侧原尺寸 ↗</a></nav>
+<figure><img src="base.png" alt="原版"><img id="after" src="edge2.png" alt="实验档"><div id="bar"></div></figure>
+<input type="range" aria-label="原版占比" min="0" max="100" value="50">
+<p>拖动滑杆比较同一帧。按 1–4 切换右侧方案。倍率指步枪图集边长，四档的手臂均为 2×。这里没有使用 AI 补画。</p>
+<div class="labels"><span>原版</span><span>2× 插值</span><span>2× 锐化</span><span>4× 锐化</span><span>2× 沿边平滑</span></div>
+<a href="samples.png" target="_blank"><img id="samples" src="samples.png" alt="三处局部的像素对照"></a>
+<p>点击局部对照图查看 1∶1 像素。<a href="base.png" target="_blank">查看原版全帧 ↗</a></p>
+<script>
+const buttons = [...document.querySelectorAll('button')], slider = document.querySelector('input');
+for(const b of buttons)b.onclick=()=>{
+  for(const item of buttons)item.setAttribute('aria-pressed',String(item===b));
+  document.querySelector('#after').src=document.querySelector('#full').href=b.dataset.key+'.png';
+};
+slider.oninput=()=>{
+  document.querySelector('#after').style.clipPath='inset(0 0 0 '+slider.value+'%)';
+  document.querySelector('#bar').style.left=slider.value+'%';
+};
+document.onkeydown=e=>{if(['1','2','3','4'].includes(e.key))buttons[Number(e.key)-1].click()};
+</script>
+</html>

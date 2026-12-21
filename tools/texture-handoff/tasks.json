@@ -1,0 +1,301 @@
+[
+  {
+    "id": "A01",
+    "owner": "A",
+    "title": "武器图集",
+    "brief": "沿用已有瞄具背板对照，复核共用网格和远处色差。",
+    "path": "3d/weapons/weapon_atlas_01.tga",
+    "sha256": "14270ecc0f5a0a0aca703cd3d59d95c4ac4315ed2c11f5240ebcc5b213eb93eb",
+    "side": 1024,
+    "alpha": false,
+    "mean": [
+      47.4,
+      46.6,
+      46.2,
+      255.0
+    ],
+    "alpha_sha256": null,
+    "fnv": "8f7bc4e3c3923cfd",
+    "load_logs": [
+      "fire60",
+      "fight60"
+    ],
+    "minutes": [
+      180,
+      480
+    ]
+  },
+  {
+    "id": "A02",
+    "owner": "A",
+    "title": "粒子图集",
+    "brief": "核对各帧边界、混合方式和黑底亮边。",
+    "path": "3d/effects/particle_atlas.tga",
+    "sha256": "f7e3d9d11aa6cbd9c8beebed3a8b0a10da47f590cbeccddc81dcd1a6aafc50e0",
+    "side": 512,
+    "alpha": true,
+    "mean": [
+      98.0,
+      75.8,
+      67.9,
+      21.0
+    ],
+    "alpha_sha256": "39321100c03f28af9f752a13dbb18f1049a7fd261051befd6262fce7aa9873d9",
+    "fnv": "3f6007bd8337b515",
+    "load_logs": [
+      "fire60",
+      "fight60"
+    ],
+    "minutes": [
+      8,
+      20
+    ]
+  },
+  {
+    "id": "A03",
+    "owner": "A",
+    "title": "高清 HUD",
+    "brief": "核对图标像素位置、字形和透明边缘。",
+    "path": "2d/hud_highres.tga",
+    "sha256": "231d5efd007b016404c12da5ce93723a120da9d3bb4422f86a6e53664e84ed13",
+    "side": 2048,
+    "alpha": true,
+    "mean": [
+      62.2,
+      34.8,
+      23.6,
+      53.0
+    ],
+    "alpha_sha256": "a1dadf231f0aa6bfd4bf639eaa6fa40027e086098d9995ba1b16d339ddeeddc4",
+    "fnv": "3f93fd13d50c77f6",
+    "load_logs": [
+      "fire60",
+      "fight60"
+    ],
+    "minutes": [
+      15,
+      45
+    ]
+  },
+  {
+    "id": "B01",
+    "owner": "A",
+    "title": "油井混凝土",
+    "brief": "已试制。仅作平铺示例，待校色和可见帧。",
+    "path": "3d/scenes/oilrig1/textures/oilrig1_concretefloor.tga",
+    "sha256": "bc12e7803968a8095cfa1ca153586c42c6796f1f05c9d9adae6f77420d4d0c17",
+    "side": 512,
+    "alpha": false,
+    "mean": [
+      169.0,
+      176.9,
+      173.9,
+      255.0
+    ],
+    "alpha_sha256": null,
+    "fnv": "f61973382cb93783",
+    "load_logs": [
+      "fight60"
+    ],
+    "minutes": [
+      5,
+      15
+    ]
+  },
+  {
+    "id": "B02",
+    "owner": "A",
+    "title": "油井钢平台",
+    "brief": "已试制。保留对照，待检验重复纹理和亮度。",
+    "path": "3d/scenes/oilrig1/textures/oilrig1_floortilable.tga",
+    "sha256": "662707074ed9f96f1cded6534ced527009a298d105b0c9e5e0a45d3a7c741925",
+    "side": 512,
+    "alpha": false,
+    "mean": [
+      85.6,
+      103.1,
+      118.0,
+      255.0
+    ],
+    "alpha_sha256": null,
+    "fnv": "11247b9e61ee0412",
+    "load_logs": [
+      "fight60"
+    ],
+    "minutes": [
+      5,
+      15
+    ]
+  },
+  {
+    "id": "B03",
+    "owner": "B",
+    "title": "监狱外墙",
+    "brief": "先试这一张。灰绿旧墙，保持原有分块和尺度，检查四边连续性。",
+    "path": "3d/scenes/prison/textures/prison_wall_ext.tga",
+    "sha256": "2178151006784ba69ae6088c8cea3028270b14b71511d6e766f03afbe7dd7447",
+    "side": 512,
+    "alpha": false,
+    "mean": [
+      101.5,
+      101.9,
+      93.1,
+      255.0
+    ],
+    "alpha_sha256": null,
+    "fnv": "34d77b70ddebb2ec",
+    "load_logs": [
+      "fire60"
+    ],
+    "minutes": [
+      5,
+      15
+    ]
+  },
+  {
+    "id": "B04",
+    "owner": "B",
+    "title": "油井玻璃",
+    "brief": "只改表面细节，逐像素保留原透明度，黑白底检查边缘。",
+    "path": "3d/scenes/oilrig1/textures/oilrig1_glass.tga",
+    "sha256": "f8f071c13c535001c12525be007f338f38b998fbad23a697864f36cf8cad06e3",
+    "side": 512,
+    "alpha": true,
+    "mean": [
+      231.2,
+      240.8,
+      243.1,
+      37.5
+    ],
+    "alpha_sha256": "3376e2c796525bf655910496bdebabe52ef120f91d4ab3ea908aa0b2c1a30596",
+    "fnv": "7f8eec055d12bd36",
+    "load_logs": [
+      "fight60"
+    ],
+    "minutes": [
+      10,
+      30
+    ]
+  },
+  {
+    "id": "B05",
+    "owner": "B",
+    "title": "油井天空",
+    "brief": "核对天空布局、地平线和边界；避免新地标、拼缝和色带。",
+    "path": "3d/skybox/textures/oilrig_skybox.tga",
+    "sha256": "db61f0e9b9c845748ffa8bc582bdb143fd60b07baae02a4d28f5be6ed088703a",
+    "side": 1024,
+    "alpha": false,
+    "mean": [
+      30.7,
+      43.7,
+      55.1,
+      255.0
+    ],
+    "alpha_sha256": null,
+    "fnv": "f56aa691cae89df4",
+    "load_logs": [
+      "fight60"
+    ],
+    "minutes": [
+      10,
+      35
+    ]
+  },
+  {
+    "id": "B06",
+    "owner": "B",
+    "title": "监狱陆战队员",
+    "brief": "先核对服饰参考及 UV 岛。保持五官和装备位置，不增徽记。",
+    "path": "3d/characters/US/references/prison/prs_marine.tga",
+    "sha256": "5cba5ccbb6b2f1643cc6f488348e2be06f8019b77826d8d92d2725447c2c3fa6",
+    "side": 512,
+    "alpha": false,
+    "mean": [
+      88.9,
+      71.1,
+      64.0,
+      255.0
+    ],
+    "alpha_sha256": null,
+    "fnv": "255c5d8d7fdaf766",
+    "load_logs": [
+      "fire60"
+    ],
+    "minutes": [
+      25,
+      75
+    ]
+  },
+  {
+    "id": "B07",
+    "owner": "B",
+    "title": "车辆",
+    "brief": "按侧面和车头实物对照，保留车门、轮拱、车灯与共用件位置。",
+    "path": "3d/vehicles/humvee/textures/humvee.tga",
+    "sha256": "11941d57a6c2b5a8f9d8976ec1d72f936a47a34e1d03a8e7189c90ba5d159462",
+    "side": 512,
+    "alpha": false,
+    "mean": [
+      84.0,
+      72.6,
+      61.0,
+      255.0
+    ],
+    "alpha_sha256": null,
+    "fnv": "1388d4c412a22f02",
+    "load_logs": [],
+    "minutes": [
+      25,
+      75
+    ]
+  },
+  {
+    "id": "B08",
+    "owner": "B",
+    "title": "第二关手臂",
+    "brief": "按手套与衣袖接缝配准。检查腕部和手指，保留磨损方向。",
+    "path": "3d/characters/US/references/marine/fp/marine_chief_fp.tga",
+    "sha256": "8abdfef4659a3daef6897f1033a4b7335097fe4a40daffa9bd5c066550237973",
+    "side": 512,
+    "alpha": false,
+    "mean": [
+      24.6,
+      26.9,
+      24.6,
+      255.0
+    ],
+    "alpha_sha256": null,
+    "fnv": "fe7a2df53ed219a1",
+    "load_logs": [
+      "fight60"
+    ],
+    "minutes": [
+      45,
+      120
+    ]
+  },
+  {
+    "id": "B09",
+    "owner": "B",
+    "title": "武器局部",
+    "brief": "先认图集含哪些部件再找实物，禁止把文件名直接当作整枪展开图。",
+    "path": "3d/weapons/m249/m249.tga",
+    "sha256": "140217f8b0e6bd72c870447a1ec4ba580f154ca817e8548d024f4be9404f63a4",
+    "side": 512,
+    "alpha": false,
+    "mean": [
+      15.2,
+      17.2,
+      18.3,
+      255.0
+    ],
+    "alpha_sha256": null,
+    "fnv": "72622a82f484fd8e",
+    "load_logs": [],
+    "minutes": [
+      45,
+      120
+    ]
+  }
+]

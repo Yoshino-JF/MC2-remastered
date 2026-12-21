@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>真机阴影对照 · Vulkan Ray Query</title>
+<style>
+*{box-sizing:border-box}
+body{background:#10171a;color:#eef3f2;font:15px/1.55 "Microsoft YaHei",sans-serif;margin:0}
+main{width:min(1280px,94vw);margin:3vh auto}header,footer,nav{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+small{color:#94d6c1;letter-spacing:1px}h1{font-size:clamp(21px,3vw,32px);margin:2px 0 6px}
+button,a{font:inherit;color:#dfefee;text-decoration:none;border:1px solid #456267;border-radius:6px;background:#1d2c31;padding:6px 12px;cursor:pointer}
+button[aria-pressed=true]{color:#10171a;background:#97e2cc}p,footer{color:#b6c8cb;font-size:14px}
+#stage{position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:8px;cursor:ew-resize;touch-action:pan-y;margin-top:12px;--split:45%}
+img{width:100%;position:absolute;inset:0;pointer-events:none;user-select:none}#off{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+#divider{position:absolute;left:var(--split);height:100%;width:2px;background:white;box-shadow:0 0 4px #0008}
+#divider:after{content:'↔';position:absolute;top:50%;transform:translate(-50%,-50%);border-radius:50%;background:white;color:#142226;text-align:center;width:36px;line-height:36px;font-size:20px}
+span{position:absolute;top:12px;background:#102329dc;border-radius:5px;padding:4px 10px;font-size:13px}
+#left{left:12px}#right{right:12px}#slider{width:100%;accent-color:#97e2cc;margin:16px 0}
+</style>
+<main>
+<header><div><small>ANDROID　/　VULKAN RAY QUERY</small><h1>货运平台 · 真机阴影对照</h1></div>
+<nav><button id="a">关闭阴影</button><button id="split">滑动对照</button><button id="b">开启阴影</button></nav></header>
+<div id="stage"><img id="on" src="on.png" alt="开启射线阴影"><img id="off" src="off.png" alt="关闭射线阴影"><div id="divider"></div><span id="left">关 · 直接光</span><span id="right">开 · 射线阴影</span></div>
+<input id="slider" type="range" min="0" max="1000" value="450" aria-label="阴影分界">
+<footer><div>拖动白线，观察格栅落在地面上的投影和货箱底部。两侧材质、机位与光源相同。</div><a href="results.txt">查看真机计时</a></footer>
+<p>独立测试场景 · 1280 × 720。两侧均使用射线确定可见表面，仅右侧追加太阳光遮挡查询。计时来自单独的地面阴影测试，未计入主射线与场景构建。此处没有接入 MC2 游戏画面。</p>
+</main>
+<script>
+const el=id=>document.getElementById(id),s=el('slider'),v=el('stage');
+function show(n){s.value=n;const x=Number(s.value);v.style.setProperty('--split',x/10+'%');
+el('divider').hidden=x===0||x===1000;el('left').hidden=x<190;el('right').hidden=x>810;
+for(const k of ['a','b','split'])el(k).setAttribute('aria-pressed',String(k===(x===0?'b':x===1000?'a':'split')))}
+el('a').onclick=()=>show(1000);el('b').onclick=()=>show(0);el('split').onclick=()=>show(450);
+s.oninput=()=>show(s.value);
+function drag(e){const b=v.getBoundingClientRect();show(1000*(e.clientX-b.left)/b.width)}
+v.onpointerdown=e=>{v.setPointerCapture(e.pointerId);drag(e)};
+v.onpointermove=e=>{if(v.hasPointerCapture(e.pointerId))drag(e)};show(450);
+</script></html>

@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A01 · 武器图集定位</title>
+<style>
+*{box-sizing:border-box}body{background:#10181f;color:#e6eef1;font:15px/1.62 "Microsoft YaHei",sans-serif;margin:0}
+main{max-width:1400px;margin:auto;padding:24px 4vw 48px}h1,h2,p{margin:0 0 10px}h1{font-size:28px;letter-spacing:1px}h2{font-size:17px}
+small,.sub,footer{color:#a7bbc7;font-size:13px}header,.row{display:flex;align-items:center;flex-wrap:wrap;gap:9px}
+header{justify-content:space-between;margin-bottom:18px}.id{font:600 12px monospace;color:#75e5cc;letter-spacing:2px}
+section{display:grid;grid-template-columns:minmax(340px,1.3fr) minmax(355px,1fr);gap:20px;align-items:start}
+article,aside,footer{background:#17242e;border:1px solid #2d4251;border-radius:12px;padding:18px;min-width:0}aside{margin-bottom:14px}
+button,select,input{background:#203444;border:1px solid #425d70;color:#effaff;font:inherit;font-size:14px;padding:6px 9px;border-radius:6px;max-width:100%}
+input{width:70px}button,select{cursor:pointer}button:hover,button:focus-visible{border-color:#7de6d1}button.main{background:#9be6d7;color:#102626;font-weight:bold}
+label{font-size:12px;color:#b2c9d3}label input{display:block}.row{margin-bottom:10px}#model{flex:1;min-width:120px}
+canvas{display:block;width:100%;aspect-ratio:1;touch-action:none;cursor:crosshair;image-rendering:pixelated;background:#0a121b;outline:1px solid #374f63}
+#legend{margin:12px 0 0;gap:13px;font-size:13px}#pos{margin-left:auto;color:#bdd0dc;font:13px monospace}
+#hits{max-height:295px;overflow:auto}details{padding:7px 0;border-top:1px solid #314552;overflow-wrap:anywhere}
+summary{cursor:pointer;font-size:14px}b{color:#9be6d7}#hits div{padding:3px 0 3px 15px;color:#c4d6de;font-size:13px}
+a{color:#96decf;text-decoration-thickness:1px;text-underline-offset:3px}strong{color:#ffb0ba}footer{margin-top:18px}
+@media(max-width:850px){section{grid-template-columns:1fr}main{padding:16px}article,aside{padding:12px}#hits{max-height:none}}
+</style>
+<main>
+<header><div><div class="id">MC2 1.0.5　/　A01　·　UV</div><h1>武器图集定位</h1><p class="sub" id="stats"></p></div>
+<div><span class="id">1024 × 1024</span><br><small>原图坐标　左上角为原点</small></div></header>
+<section>
+<article>
+<div class="row"><select aria-label="模型范围" id="mode"><option value="all">全部已知覆盖</option><option value="live">仅回放命中</option><option value="raw">仅文件原位</option></select>
+<select aria-label="模型" id="model"><option value="">全部模型</option></select><select id="part" aria-label="节点分组"><option value="">全部部件</option></select></div>
+<div class="row"><button id="zoom">放大选区</button><button id="reset">显示全图</button><span id="pos">X —　Y —</span></div>
+<canvas width="1024" height="1024" id="map" aria-label="按枪族着色的 UV 占用图，可拖选矩形"></canvas>
+<div class="row" id="legend"></div>
+<p class="sub" id="status"></p>
+<div class="row"><button id="export">导出遮罩 PNG</button><label><input style="display:inline;width:auto" type="checkbox" id="protect" checked> 排除跨枪重叠</label><label><input style="display:inline;width:auto" type="checkbox" id="crop"> 限选区内</label></div>
+<small>点击或拖动反查模型。左图筛选不影响右侧检查。导出始终保留 1024 × 1024 原位坐标，白色表示选中，透明表示保留。只排除直接重叠仍需检查过滤边缘。</small>
+</article>
+<div>
+<aside>
+<h2>哪些模型会受影响？</h2>
+<div class="row"><button id="sight" class="main">瞄具背板</button><button id="conflict">跨枪重叠</button><button id="pistol">第一关 M9</button></div>
+<form class="row" id="query"><label>X<input type="number" id="x" required min="0" max="1023"></label><label>Y<input type="number" id="y" min="0" max="1023" required></label><label>宽<input type="number" id="w" min="1" max="1024" required></label><label>高<input type="number" id="h" min="1" max="1024" required></label><button>查询</button></form>
+<p id="result" aria-live="polite"></p><div id="hits"></div>
+</aside>
+<aside><h2>判读提示</h2>
+<p>第一关的 M9 低模有两组网格向右平移了 <b>512</b> 像素。只有回放命中的网格显示这一偏移。</p>
+<p>两枪原位重叠位于 <strong>X 256–257，Y 664–764</strong>。这一带涉及 M9 弹匣与 M16 带镜低模、拾取模型，先保留原样。</p>
+<p class="sub">“主体”包含共用骨骼的多个零件。模型路径决定枪族，节点名仅供追溯。回放数字统计整次绘制，不能证明每个纹素在屏幕上可见。</p>
+</aside>
+<aside><h2>实物外观参考</h2>
+<p><a href="https://fnamerica.com/press-releases/fn-awarded-joint-383m-foreign-military-sales-contract-for-m16a4-carbines/">FN M16A4</a>　护木、机匣与提把轮廓<br>
+<a href="https://www.beretta.com/en-us/product/m9-FA0057">Beretta M9</a>　套筒开口、握把与金属表面<br>
+<a href="https://www.magnumresearch.com/pistol-revolver-rifle-photos/">Desert Eagle</a>　套筒折面、枪管外形与表面处理<br>
+<a href="https://fnamerica.com/press-releases/fn-awarded-u-s-army-contract-for-m249-saw/">FN M249</a>　上盖、护木与弹链分色<br>
+<a href="https://combatrifle.net/pdfs/2008_L3_EOTech_Brochure.pdf#page=8">EOTECH 553 · 第 8 页</a>　中央 NV 按键及下方两键</p>
+<small>仅用于外观比对，具体子型号待核实。页面离线可用，查看厂商资料需要联网。</small></aside>
+</div></section>
+<footer>图中颜色表示三角形覆盖的纹素中心。黑色只表示缺少覆盖证据。越界部分已裁切，未模拟纹理环绕、线性过滤、低分辨率层级或着色器变换。发布前仍需对照实机画面。数据只含区域、节点和回放统计。</footer>
+</main>
+<script>
+'use strict';
+const data=/*PAYLOAD*/;
+const $=id=>document.getElementById(id), N=data.size, rows=data.records;
+const palette={m16:['M16','#5dd8b7'],m9:['M9','#ffc765'],desert_eagle:['沙漠之鹰','#829ffa'],m249:['M249','#c395ea']};
+const keys=Object.keys(palette), fmt=x=>x.toLocaleString('en-US'), canvas=$('map'), ctx=canvas.getContext('2d');
+const layer=document.createElement('canvas'), pen=layer.getContext('2d');
+layer.width=layer.height=N;
+let box=data.sight, view=[0,0,N], start=null;
+const mask=new Uint8Array(N*N), conflicts=new Uint8Array(N*N);
+function group(s){
+ if(/master_pickup/i.test(s))return '拾取整模';
+ if(/clip|chargeur/i.test(s))return '弹匣或供弹盒';
+ if(/slide/i.test(s))return '套筒';
+ if(/hammer/i.test(s))return '击锤';
+ if(/Bullet|Bal[12]/i.test(s))return '弹链';
+ if(/top/i.test(s))return '上盖';
+ return '主体';
+}
+function visit(p,fn){const a=p.spans; for(let i=0;i<a.length;i+=2)fn(a[i],a[i+1])}
+function fill(record,p,buf){
+ const bit=1<<keys.indexOf(record.family);
+ visit(p,(lo,hi)=>{for(let i=lo;i<hi;i++)buf[i]|=bit});
+}
+function multiple(v){return !!(v&(v-1))}
+const file=r=>r.path.split('/').pop().replace('.bdae','');
+const option=(id,name,value)=>$(id).add(new Option(name,value));
+const paths=[...new Set(rows.map(r=>r.path))];
+for(const path of paths)option('model',file({path}),path);
+for(const g of new Set(rows.flatMap(r=>r.parts.map(p=>group(p.node)))))option('part',g,g);
+for(const r of rows)for(const p of r.parts)fill(r,p,conflicts);
+$('stats').textContent=data.models+' 个模型文件　/　'+data.meshes+' 组网格　/　'+data.draws+' 次绘制匹配　/　已知覆盖 '+(data.texels*100/N/N).toFixed(1)+'%';
+for(const [label,color] of [...Object.values(palette),['跨枪重叠','#ff5579']]){
+ const tag=document.createElement('span'); tag.style.color=color; tag.textContent='■ '+label; $('legend').append(tag);
+}
+function filter(){
+ mask.fill(0);
+ for(const r of rows){
+  if(($('mode').value==='live'&&!r.events.length)||($('mode').value==='raw'&&r.dx)||($('model').value&&$('model').value!==r.path))continue;
+  for(const p of r.parts)if(!$('part').value||group(p.node)===$('part').value)fill(r,p,mask);
+ }
+ const img=pen.createImageData(N,N);
+ let count=0,shared=0;
+ const colors=keys.map(k=>parseInt(palette[k][1].slice(1),16));
+ for(let i=0;i<mask.length;i++)if(mask[i]){
+  count++;
+  const hazard=multiple(conflicts[i]); if(hazard)shared++;
+  const c=hazard?0xff5579:colors[Math.log2(mask[i])];
+  img.data.set([c>>16,(c>>8)&255,c&255,255],i*4);
+ }
+ pen.putImageData(img,0,0);
+ $('status').textContent='当前覆盖 '+fmt(count)+' 个纹素，含跨枪重叠 '+fmt(shared)+' 个。';
+ draw();
+}
+function draw(){
+ const [sx,sy,size]=view,k=N/size,[x,y,w,h]=box;
+ ctx.imageSmoothingEnabled=false;
+ ctx.fillStyle='#0a131c';ctx.fillRect(0,0,N,N);
+ ctx.drawImage(layer,sx,sy,size,size,0,0,N,N);
+ ctx.strokeStyle='#daeaf623';ctx.lineWidth=1;
+ for(let i=0;i<=N;i+=128){ctx.strokeRect(i,0,0,N);ctx.strokeRect(0,i,N,0)}
+ ctx.strokeStyle='#101821';ctx.lineWidth=6;ctx.strokeRect((x-sx)*k,(y-sy)*k,w*k,h*k);
+ ctx.strokeStyle='white';ctx.lineWidth=3;ctx.strokeRect((x-sx)*k,(y-sy)*k,w*k,h*k);
+}
+function countIn(p, area){
+ const [x,y,w,h]=area; let total=0;
+ visit(p,(a,b)=>{
+  const end=Math.min(y+h-1,(b-1)>>10);
+  for(let row=Math.max(y,a>>10);row<=end;row++){
+   const left=N*row+x;
+   total+=Math.max(0,Math.min(left+w,b)-Math.max(left,a));
+  }
+ });
+ return total;
+}
+function inspect(area){
+ const [x,y,w,h]=area;
+ if(x+w>N||y+h>N){$('result').textContent='选区超出 1024 × 1024，请缩小范围。';$('hits').replaceChildren();$('export').disabled=true;return}
+ $('export').disabled=false;
+ box=area;
+ ['x','y','w','h'].forEach((key,i)=>$(key).value=area[i]);
+ const found=new Map();
+ let shared=0,live=0,occupied=0;
+ for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++){
+  const v=conflicts[j*N+i];shared+=Number(multiple(v));occupied+=Number(!!v);
+ }
+ for(const r of rows){
+  const parts=r.parts.map(p=>[p.node,countIn(p,area)]).filter(a=>a[1]);
+  if(!parts.length)continue;
+  if(!found.has(r.path))found.set(r.path,[]);
+  found.get(r.path).push([r,parts]);live+=r.events.length;
+ }
+ $('result').textContent=found.size+' 个文件 · '+fmt(occupied)+' 个已知纹素 · '+shared+' 个跨枪重叠 · 相关绘制 '+live+' 次';
+ $('hits').replaceChildren();
+ for(const [path,list] of found){
+  const el=document.createElement('details'),summary=document.createElement('summary');
+  const fired=list.some(([r])=>r.events.length);
+  el.open=fired;
+  summary.textContent=file({path})+'　× '+list.length+(fired?'　回放命中':'');
+  summary.style.color=palette[list[0][0].family][1];el.append(summary);
+  for(const [r,parts] of list){
+   const info=document.createElement('div');
+   info.textContent=r.mesh+(r.dx?'　X +'+r.dx:'')+'　'+parts.map(([n,v])=>group(n)+' / '+n+' · '+v).join('，');
+   el.append(info);
+   for(const hz of new Set(r.events.map(e=>e.hz))){
+    const line=document.createElement('div'),events=r.events.filter(e=>e.hz===hz);
+    line.textContent=(events[0].scene==='prison'?'第一关':'第二关')+' '+hz+' Hz　帧 '+events.map(e=>e.frame+(e.batch.length===2?'×2':'')).join('、');
+    el.append(line);
+   }
+  }
+  $('hits').append(el);
+ }
+ draw();
+}
+function pixel(e){
+ const rect=canvas.getBoundingClientRect();
+ const axis=(v,i)=>view[i]+Math.min(view[2]-1,Math.max(0,Math.floor(v*view[2])));
+ return [axis((e.clientX-rect.left)/rect.width,0),axis((e.clientY-rect.top)/rect.height,1)];
+}
+function drag([x,y],[a,b]){return [Math.min(x,a),Math.min(y,b),1+Math.abs(x-a),1+Math.abs(y-b)]}
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);start=pixel(e)};
+canvas.onpointermove=e=>{
+ const pt=pixel(e);$('pos').textContent='X '+pt[0]+'　Y '+pt[1];
+ if(start){box=drag(start,pt);draw()}
+};
+canvas.onpointerup=e=>{if(start)inspect(drag(start,pixel(e)));start=null};
+canvas.onpointercancel=()=>{start=null;inspect(['x','y','w','h'].map(k=>Number($(k).value)))};
+$('query').onsubmit=e=>{e.preventDefault();inspect(['x','y','w','h'].map(k=>Number($(k).value)))};
+for(const id of ['mode','model','part'])$(id).onchange=filter;
+$('reset').onclick=()=>{view=[0,0,N];draw()};
+$('zoom').onclick=()=>{
+ const [x,y,w,h]=box,s=Math.min(N,Math.max(32,Math.ceil(Math.max(w,h)*1.3)));
+ const clamp=n=>Math.min(N-s,Math.max(0,Math.floor(n)));
+ view=[clamp(x+(w-s)/2),clamp(y+(h-s)/2),s];draw();
+};
+function preset(area){
+ for(const id of ['mode','model','part'])$(id).selectedIndex=0;
+ filter();inspect(area);$('zoom').click();
+}
+$('sight').onclick=()=>preset(data.sight);
+$('conflict').onclick=()=>preset([256,664,2,101]);
+$('pistol').onclick=()=>preset([768,512,256,256]);
+$('export').onclick=()=>{
+ const out=document.createElement('canvas');out.width=out.height=N;
+ const p=out.getContext('2d'),img=p.createImageData(N,N);
+ const [x,y,w,h]=$('crop').checked?box:[0,0,N,N],protect=$('protect').checked;
+ for(let j=y;j<y+h;j++)for(let i=j*N+x;i<j*N+x+w;i++){
+  if(mask[i]&&!(protect&&multiple(conflicts[i])))img.data.fill(255,i*4,i*4+4);
+ }
+ p.putImageData(img,0,0);
+ const a=document.createElement('a');a.href=out.toDataURL();a.download=['A01',$('mode').value,$('model').selectedIndex||'all',$('part').selectedIndex,protect?'exclusive':'full',x,y,w,h].join('-')+'.png';a.click();
+};
+filter();inspect(box);
+</script></html>

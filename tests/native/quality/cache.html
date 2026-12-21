@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MC2 · 自动纹理对比</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101619;color:#edf3f1;font:16px/1.6 system-ui,sans-serif}
+main{max-width:1344px;margin:auto;padding:24px clamp(12px,3vw,32px)}
+header,nav,.labels{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header,.labels{justify-content:space-between}h1{font-size:clamp(22px,3vw,32px);margin:0}
+small,.labels,p{color:#abc0c1}button{font:inherit;border:1px solid #526368;border-radius:6px;padding:5px 16px;background:#172327;color:#e8f3f1;cursor:pointer}
+button[aria-pressed=true]{color:#102124;background:#78e0c6;border-color:#78e0c6}
+figure{position:relative;aspect-ratio:16/9;margin:16px 0 8px;overflow:hidden;cursor:ew-resize;touch-action:pan-y;background:black}
+img{position:absolute;width:100%;height:100%;user-select:none;pointer-events:none}
+#left{clip-path:inset(0 calc(100% - var(--pos)) 0 0)}
+figure:after{content:"";position:absolute;left:var(--pos);top:0;bottom:0;width:2px;background:#80ffe4}
+input{width:100%;accent-color:#70e3c6;margin:4px 0}
+pre{font:14px/1.7 monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#abc0c1}
+</style>
+<main>
+<small>RETRODROID　 /　MC2　 /　ANDROID ARM64　 /　1280 × 720</small>
+<header><h1>自动纹理增强对比</h1><nav id="scenes"></nav></header>
+<figure id="view" style="--pos:50%"><img id="right" alt="增强"><img id="left" alt="原版"></figure>
+<div class="labels"><span>左侧 · 原版</span><span>右侧 · 2× 沿边平滑</span></div>
+<input type="range" aria-label="原版显示比例" min="0" max="100" value="50">
+<nav><button data-x="100">全屏原版</button><button data-x="50">左右对比</button><button data-x="0">全屏增强</button></nav>
+<p id="note"></p><details><summary>查看本场景测量数据</summary><pre id="stats"></pre></details>
+<p>同一部手机的独立离屏回放。workerUs 是后台读写和生成总耗时，uploadUs 是渲染线程累计上传时间，均为微秒。每个场景使用独立缓存。</p>
+</main>
+<script>
+const scenes=SCENE_JSON, data=RESULT_JSON;
+const $=s=>document.querySelector(s),view=$('figure'),bar=$('input');
+const options={oil:['油井','把分界线拖过瞄具下方的按钮和左侧手套，比较阶梯边缘与织物细节。'],prison:['监狱','观察近景武器、墙面和背景纹理。'],menu:['菜单','保护对照。两侧画面应完全一致。'],burst:['开火','观察射击时武器与枪口特效。']};
+function move(x){bar.value=x;view.style.setProperty('--pos',bar.value+'%')}
+for(const name of scenes){
+ const b=document.createElement('button');b.textContent=options[name][0];$('#scenes').append(b);
+ b.onclick=()=>{
+  for(const item of $('#scenes').children)item.setAttribute('aria-pressed',item===b);
+  $('#left').src=name+'-original.png';$('#right').src=name+'-enhanced.png';
+  $('#note').textContent=options[name][1];
+  $('#stats').textContent=data.filter(line=>line.startsWith(name+' ')).join('\n');
+  move(name==='oil'?64:50);
+ };
+}
+$('#scenes').children[Math.max(0,scenes.indexOf('oil'))].click();
+bar.oninput=()=>move(bar.value);
+for(const b of document.querySelectorAll('[data-x]'))b.onclick=()=>move(b.dataset.x);
+function drag(e){const r=view.getBoundingClientRect();move(100*(e.clientX-r.left)/r.width)}
+view.onpointerdown=e=>{view.setPointerCapture(e.pointerId);drag(e)};
+view.onpointermove=e=>{if(view.hasPointerCapture(e.pointerId))drag(e)};
+</script></html>

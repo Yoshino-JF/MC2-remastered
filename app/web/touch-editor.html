@@ -1,0 +1,22 @@
+<div id="pad-editor" role="dialog" aria-modal="true" aria-labelledby="pad-title" hidden>
+  <div id="pad-board">
+    <div class="pad-tools">
+      <header>
+        <strong id="pad-title">战役按键布局</strong>
+        <span id="pad-tip"></span>
+        <button type="button" id="pad-reset">还原</button>
+        <button type="button" id="pad-close">取消</button>
+        <button type="button" id="pad-save">保存并启用</button>
+      </header>
+      <div class="pad-values">
+        <span id="pad-name"></span>
+        <label>大小 <input id="pad-size" type="range" min="70" max="150" step="5"><output id="pad-scale"></output></label>
+        <label>不透明度 <input id="pad-opacity" type="range" min="30" max="100" step="5"><output id="pad-alpha"></output></label>
+      </div>
+    </div>
+    <svg class="pad-sight" viewBox="0 0 80 80" fill="none" stroke="currentColor" aria-hidden="true">
+      <circle cx="40" cy="40" r="22" stroke-dasharray="1 4"/><path d="M40 0v25m0 30v25M0 40h25m30 0h25"/><circle cx="40" cy="40" r="2"/>
+    </svg>
+    <span class="pad-hint">滑动空白区域转动视角</span>
+  </div>
+</div>

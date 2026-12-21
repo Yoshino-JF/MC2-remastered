@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>黑色飞马 · RetroDroid</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;font:14px system-ui,sans-serif;color:#edf2e9;background:#0c1210;--lime:#c0ed85;--line:#313d35;--soft:#abb8ae}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:radial-gradient(ellipse at 8% 80%,#213426,transparent 58%);padding:16px max(5vw,env(safe-area-inset-left),env(safe-area-inset-right));-webkit-tap-highlight-color:transparent}
+#terrain{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;opacity:.29}
+main{width:min(100%,940px);position:relative}
+header,footer,.row,.tools,button,label{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header,footer{font-size:12px;color:var(--soft);min-height:32px}
+strong{font:700 13px monospace;letter-spacing:.14em;color:#e1f2d0}
+strong:before{content:"";display:inline-block;width:5px;height:12px;transform:skew(-22deg);background:var(--lime);box-shadow:8px 0 var(--lime);margin-right:18px;vertical-align:-1px}
+section{display:grid;grid-template-columns:1fr 1.14fr;gap:8%;align-items:center;margin:clamp(12px,5vh,48px) 0}
+h1{margin:5px 0 13px;font-size:clamp(36px,6.1vw,69px);line-height:1.16;letter-spacing:.055em;font-weight:850}
+small{font:600 11px monospace;letter-spacing:.16em;color:var(--lime)}
+button,input{font:inherit;cursor:pointer;accent-color:var(--lime)}
+button{border:1px solid #47574a;border-radius:7px;color:inherit;background:#1a261f;min-height:40px;padding:6px 12px}
+button:active{filter:brightness(1.3)}button:disabled{opacity:.54}
+#rd-menu{width:100%;max-width:340px;background:var(--lime);color:#13220f;border:0;font-size:17px;font-weight:750;min-height:51px;padding:0 19px;margin-top:20px}
+#rd-menu:after{content:"";border:solid currentColor;border-width:0 2px 2px 0;width:9px;height:9px;transform:rotate(-45deg)}
+#rd-message{color:#c7d4c9;font-size:13px;overflow-wrap:anywhere}
+#rd-options{padding:10px 18px 14px;background:#131e19f2;border:1px solid var(--line);border-radius:12px}
+.specs{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line);padding:9px 0 16px}
+.specs div+div{padding-left:18px;border-left:1px solid var(--line)}
+.specs b{display:block;font:700 clamp(22px,3vw,30px)/1.25 monospace;color:#e1f2d0;letter-spacing:-.04em}
+.specs span{display:block;font-size:12px;color:var(--soft);margin-top:4px}
+.row{min-height:48px;border-bottom:1px solid var(--line);font-size:13px;cursor:pointer}
+input[type=checkbox]{width:17px;height:17px;margin:0}
+.tools{margin-top:12px}.tools button{justify-content:center;font-size:13px;min-height:38px;flex:1;padding:4px 7px}
+#rd-textures{flex:1.9}
+footer{border-top:1px solid var(--line);padding-top:8px}
+footer button{font-size:13px;color:#e3f5d8;border:0;background:transparent;padding:0;min-height:34px}
+footer span{flex:1;text-align:center}
+dialog{width:min(94vw,465px);padding:18px 23px;background:#132019;color:inherit;border:1px solid #455945;border-radius:12px}
+dialog::backdrop{background:#040905cf}dialog h2{margin:0 0 10px;font-size:19px}
+dialog label{align-items:flex-start;flex-direction:column;gap:4px;margin-top:10px}
+input[type=file]{width:100%;font-size:13px}input::file-selector-button{border:0;background:#334436;color:#f3fff2;padding:7px 12px;border-radius:5px}
+#load{background:var(--lime);color:#111b13}#import-note{font-size:13px;color:var(--soft);overflow-wrap:anywhere}
+@media(max-height:370px){body{padding-block:6px}section{margin:5px 0}.row{min-height:40px}.specs{padding:5px 0 10px}#rd-menu{margin-top:12px}footer{padding-top:3px}}
+@media(max-width:640px){section{gap:4%}#rd-options{padding:7px 10px}.specs div+div{padding-left:12px}footer span{font-size:11px}}
+@media(max-width:520px){section{display:block}#rd-menu{max-width:none}#rd-options{margin:16px 0}footer span{display:none}}
+</style></head>
+<body>
+<svg id="terrain" viewBox="0 0 960 480" preserveAspectRatio="xMidYMid slice" aria-hidden="true" fill="none" stroke="#63845f" stroke-width=".8"></svg>
+<main>
+<header><strong>RETRODROID</strong><span>ARM64 原生转译　/　0.8.0</span></header>
+<section>
+<div><small>MC2　 /　 BLACK PEGASUS</small>
+<h1>黑色飞马</h1>
+<div id="rd-message" role="status">正在检查本地资源…</div>
+<button id="rd-menu" disabled>启动游戏</button></div>
+<div id="rd-options">
+<div class="specs" aria-label="固定画面规格">
+<div><b>原生</b><span>自适应宽屏</span></div>
+<div><b>60 FPS</b><span>直接转译</span></div>
+</div>
+<label class="row">显示性能 HUD<input type="checkbox" id="rd-hud" checked></label>
+<div class="tools"><button id="rd-textures">材质包 · 原版</button><button id="rd-saves">存档管理</button></div>
+</div>
+</section>
+<footer><button id="resources">导入资源</button><span id="rd-tip">游戏中按返回键可复制日志或切换 HUD</span><button id="copy">复制上局日志</button></footer>
+</main>
+<dialog id="files">
+<h2>导入游戏资源</h2>
+<label>游戏 APK<input id="apk" type="file" accept=".apk"></label>
+<label>数据包 ZIP<input id="data-zip" type="file" accept=".zip"></label>
+<p id="import-note" role="status">选择配套的 1.0.5 版文件。已导入的设备无需重复操作。</p>
+<div class="tools"><button id="cancel">取消</button><button id="load">导入</button></div>
+</dialog>
+<script type="module" src="native-launch.js"></script></body></html>
