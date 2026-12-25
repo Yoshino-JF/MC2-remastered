@@ -18,7 +18,7 @@ $dir="$work/lib/arm64-v8a"
 if($TouchPreview){$arm+='-DRD_HUD_CONTROLS'}
 $renderer='native/preview/renderer.cpp'
 if($Economy){
-    if(!$TouchPreview -or !$ShortCompare){throw 'Economy requires the short direct HUD build'}
+    if(!$ShortCompare){throw 'Economy requires the short direct build'}
     $renderer=Join-Path $work 'renderer-economy.cpp'
     & ./native/preview/economy-renderer.ps1 -OutputFile $renderer
 }

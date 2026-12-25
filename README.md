@@ -2,16 +2,16 @@
 
 **源码公开，仅限非商业使用。禁止一切商业盈利行为，禁止商业平台转载 APK。允许个人免费分享传播。** 第三方内容遵循各自的授权条款。 详见 [非商业使用与个人分享声明](LICENSE.md)。
 
-当前直装版为 **0.8.11-standalone**，版本码 45。桌面名称为 MC2，使用原版 HD 图标。包名为 `local.mc2.runner`，支持 Android 10（API 29）及以上的 ARM64 设备，需 OpenGL ES 3.0。
+当前源码对应 **0.8.12-standalone**，版本码 46。关卡内从暂停 → 选项 → 控制 → 自定义拖动原版按键。已移除额外的圆形按键和缩放条。桌面名称为 MC2，使用原版 HD 图标。包名为 `local.mc2.runner`，支持 Android 10（API 29）及以上的 ARM64 设备，需 OpenGL ES 3.0。
 
 ## 下载与使用
 
-在 [GitHub Releases](https://github.com/Yoshino-JF/MC2-remastered/releases/tag/v0.8.11) 选择对应文件。下载后可用 PowerShell 的 `Get-FileHash 文件名 -Algorithm SHA256` 与同页的 `SHA256SUMS.txt` 对照。
+在 [GitHub Releases 下载 0.8.12](https://github.com/Yoshino-JF/MC2-remastered/releases/tag/v0.8.12)。下载后可用 PowerShell 的 `Get-FileHash 文件名 -Algorithm SHA256` 与同页的 `SHA256SUMS.txt` 对照。
 
 | 文件 | 用途 |
 | --- | --- |
-| `MC2-0.8.11-standalone.apk` | 可直接安装。内含游戏数据和两段片头，无需联网或另行导入 |
-| `MC2-0.8.11-dev.zip` | 源码、测试、文档、片头素材、兼容层基包、映射表及本版打包输入 |
+| `MC2-0.8.12-standalone.apk` | 可直接安装。内含游戏数据和两段片头，无需联网或另行导入 |
+| `MC2-0.8.12-dev.zip` | 源码、测试、文档、片头素材、兼容层基包、映射表、原版操作界面运行库及本版打包输入 |
 
 安装包沿用开发测试签名。同包名覆盖安装需要签名一致，请保留旧存档。
 
@@ -23,7 +23,7 @@
 4. 从自己保管的备份恢复原签名文件 `mc2-android/.tools/runner-debug.jks`。私钥未上传。脚本要求签名与兼容层基包一致，新建密钥不能通过原签名检查。
 5. 预留至少 1.4 GiB 构建空间，双击 `一键打包黑色飞马.cmd`，或在项目根目录运行 `& .\一键打包黑色飞马.cmd --batch`。成品写入 `out/standalone/`。
 
-该流程重新编译启动器和界面，并复用 `out/MC2-Runner-v0.8.8-player.apk` 中的 ARM64 库。脚本会验证原始输入、签名、清单、图标、数据映射、对齐及读取测试。构建时间戳可能改变 APK 文件哈希。
+0.8.12 开发包已包含 `out/rd-preview/libretro_preview-stock.so`，生成方法见[开发记录](docs/mc2-mainline.md)。打包流程重新编译启动器，沿用 `out/MC2-Runner-v0.8.8-player.apk` 的 CPU 库与工作室片头。脚本会验证原始输入、签名、清单、图标、数据映射、对齐及读取测试。构建时间戳可能改变 APK 文件哈希。
 
 ## 开发入口
 

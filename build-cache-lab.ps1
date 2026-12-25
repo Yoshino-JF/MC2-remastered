@@ -105,7 +105,14 @@ try{
                     Copy-Item -LiteralPath $intro -Destination "$assets/janfors-presents.mp4"
                 }
                 $live=$live.Replace('String textureFile);','String textureFile,int controls);').Replace('TextureMenu.path(this));','TextureMenu.path(this),5);')
-                $live=$live.Replace('long nextFrame(int completed,int drop,long swapNs){','long nextFrame(int completed,int drop,long swapNs,boolean weapon){input.weaponGesture(weapon);')
+                # Only the legacy TouchPreview JNI bridge uses the seven-button editor.
+                $touchBridge=@'
+private long buttonSizes(){return prefs.getLong("controlSizes",prefs.getInt("buttonSizes",0));}
+    private void saveButtonSizes(long value){prefs.edit().putLong("controlSizes",value).apply();}
+    private void controlBounds(long weapon,long stick){input.controlBounds(weapon,stick);}
+    private long nextFrame(int completed,int drop,long swapNs,boolean weapon){input.weaponGesture(weapon);
+'@
+                $live=$live.Replace('private long nextFrame(int completed,int drop,long swapNs){',$touchBridge)
                 foreach($marker in 'int controls);','TextureMenu.path(this),5);','input.weaponGesture(weapon)'){
                     if(!$live.Contains($marker)){throw "Touch bridge mismatch $marker"}
                 }

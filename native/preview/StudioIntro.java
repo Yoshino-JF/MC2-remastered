@@ -14,23 +14,26 @@ import java.util.function.Consumer;
 
 // Each clip has its own callbacks, texture and timer. A late completion from a
 // skipped clip cannot release its successor or attach the game a second time.
-final class StudioIntro {
+public final class StudioIntro {
     private Clip active;
     StudioIntro(FrameLayout stage,Path opening,boolean bundled,Consumer<String> next){
-        active=new Clip(stage,null,false,first->{
+        this(stage,opening,bundled,82000,next);
+    }
+    public StudioIntro(FrameLayout stage,Path opening,boolean bundled,int movieTimeoutMs,Consumer<String> next){
+        active=new Clip(stage,null,false,7600,first->{
             boolean available=bundled || opening!=null;
             if(!available || first.equals("background") || first.equals("surface-lost")){
                 next.accept(first+" movie="+(available?"interrupted":"unavailable"));
                 return;
             }
-            active=new Clip(stage,opening,true,second->next.accept(first+" movie="+second));
+            active=new Clip(stage,opening,true,movieTimeoutMs,second->next.accept(first+" movie="+second));
             active.resume();
         });
     }
-    void resume(){active.resume();}
-    void pause(){active.pause();}
-    void destroy(){active.destroy();}
-    void skip(){active.skip();}
+    public void resume(){active.resume();}
+    public void pause(){active.pause();}
+    public void destroy(){active.destroy();}
+    public void skip(){active.skip();}
 }
 
 // All callbacks run on the activity's main thread. This player never owns the
@@ -39,6 +42,7 @@ final class Clip implements TextureView.SurfaceTextureListener {
     private final FrameLayout stage;
     private final Path opening;
     private final boolean original;
+    private final int playbackTimeoutMs;
     private final Consumer<String> next;
     private final TextureView video;
     private final Runnable timeout=()->end("timeout");
@@ -47,10 +51,11 @@ final class Clip implements TextureView.SurfaceTextureListener {
     private boolean foreground,attached,disposed;
     private String result;
 
-    Clip(FrameLayout stage,Path opening,boolean original,Consumer<String> next){
+    Clip(FrameLayout stage,Path opening,boolean original,int playbackTimeoutMs,Consumer<String> next){
         this.stage=stage;
         this.opening=opening;
         this.original=original;
+        this.playbackTimeoutMs=playbackTimeoutMs;
         this.next=next;
         video=new TextureView(stage.getContext()){
             @Override protected void onMeasure(int width,int height){
@@ -128,7 +133,7 @@ final class Clip implements TextureView.SurfaceTextureListener {
             player.setOnPreparedListener(p->{
                 if(p!=player || !foreground)return;
                 stage.removeCallbacks(timeout);
-                stage.postDelayed(timeout,original?82000:7600);
+                stage.postDelayed(timeout,playbackTimeoutMs);
                 try{p.start();}catch(RuntimeException ex){end("start-failed");}
             });
             player.prepareAsync();

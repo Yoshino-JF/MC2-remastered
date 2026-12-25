@@ -288,9 +288,6 @@ public final class LiveMenu extends Activity implements TextureView.SurfaceTextu
     }
 
     // -2 asks native code to suspend and retry the same completed frame.
-    private long buttonSizes(){return prefs.getLong("controlSizes",prefs.getInt("buttonSizes",0));}
-    private void saveButtonSizes(long value){prefs.edit().putLong("controlSizes",value).apply();}
-    private void controlBounds(long weapon,long stick){input.controlBounds(weapon,stick);}
     private long nextFrame(int completed,int drop,long swapNs){
         if(!firstTick && completed>0){
             firstTick=true;

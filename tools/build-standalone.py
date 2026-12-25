@@ -18,7 +18,7 @@ ANDROID = SDK / "platforms/android-37.0/android.jar"
 KEY = ROOT / ".tools/runner-debug.jks"
 BASE = ROOT / "out/MC2-Runner-v0.8.8-player.apk"
 APK, DATA = RES / "mc2.apk", RES / "mc2.zip"
-VERSION = "0.8.11-standalone"
+VERSION = "0.8.12-standalone"
 ICON_SOURCE = "res/drawable/icon.png"
 ICON = "res/mipmap/ic_launcher.png"
 SOURCE = ROOT / "native/preview"
@@ -27,8 +27,12 @@ ELF = "assets/mc2/guest.bin"
 PACK = "assets/mc2/data.bin"
 MOVIE = "assets/mc2/opening.mp4"
 IDENT = "assets/janfors-presents.mp4"
-LIBS = ["lib/arm64-v8a/libretro_cpu.so", "lib/arm64-v8a/libretro_preview.so"]
+CPU = "lib/arm64-v8a/libretro_cpu.so"
+PREVIEW = "lib/arm64-v8a/libretro_preview.so"
+# build-candidate.ps1 -ShortCompare -Economy, without -TouchPreview.
+STOCK = PLAN / "libretro_preview-stock.so"
 INPUTS = {
+    STOCK: "75007fd3db65c547b0e882f395446d24b94047d91aac03a23cb378ea7705b538",
     APK: "336735582978c5c670e2741815bd4ede57c880565a5791bebfebc9c95fc4a86d",
     DATA: "963723ed300dc91506ca471d30ada9cf303a1c144ebed37825fac9167f35a6a8",
     BASE: "f9282daa65befffa23ed91b2d4ac52f6361d981dddb5f2e69e3719fa96ba1bb8",
@@ -70,16 +74,13 @@ def cert(apk):
     return digests[0]
 
 def compile_player(tmp):
-    # Match the original seven-control JNI signatures without editing the development build.
+    # Use LiveMenu's default JNI signatures. MC2 handles layout and hit testing.
     src = (SOURCE/"LiveMenu.java").read_text(encoding="utf-8")
     changes = {
         "boolean SHOW_INTRO=false;": "boolean SHOW_INTRO=true;",
         "boolean PLAYER=false;": "boolean PLAYER=true;",
         "boolean BUNDLED=false;": "boolean BUNDLED=true;",
-        "String textureFile);": "String textureFile,int controls);",
-        'PLAYER?"":TextureMenu.path(this));': '"",5);',
-        "long nextFrame(int completed,int drop,long swapNs){":
-            "long nextFrame(int completed,int drop,long swapNs,boolean weapon){input.weaponGesture(weapon);",
+        'PLAYER?"":TextureMenu.path(this));': '"");',
         "MC2 0.8.0": "MC2 " + VERSION,
     }
     for old,new in changes.items():
@@ -111,8 +112,9 @@ def assemble(tmp):
     with ZipFile(APK) as app, ZipFile(DATA) as game, ZipFile(BASE) as base, \
          ZipFile(tmp/"raw.apk","a",compression=ZIP_STORED) as out:
         out.write(tmp/"classes.dex","classes.dex")
-        for name in [*LIBS,IDENT]:
+        for name in [CPU,IDENT]:
             out.writestr(name,base.read(name))
+        out.write(STOCK,PREVIEW)
         out.writestr(ELF,app.read("lib/armeabi-v7a/libsandstorm2.so"))
         with game.open("GloftBPHP/data/intro/logo.mp4") as src,out.open(MOVIE,"w") as dst:
             shutil.copyfileobj(src,dst,1024*1024)
@@ -137,7 +139,7 @@ def verify(tmp):
     require(cert(BASE)==cert(apk),"签名和 0.8.8 不一致")
     run(BT/"zipalign.exe","-c","-P","16","4",apk)
     info=run(BT/"aapt.exe","dump","badging",apk)
-    for field in ["name='local.mc2.runner'", "versionCode='45'", f"versionName='{VERSION}'",
+    for field in ["name='local.mc2.runner'", "versionCode='46'", f"versionName='{VERSION}'",
                   f"application: label='MC2' icon='{ICON}'",
                   "launchable-activity: name='local.mc2.runner.Runner'", "native-code: 'arm64-v8a'"]:
         require(field in info,"安装包清单不匹配 " + field)
@@ -151,10 +153,14 @@ def verify(tmp):
             require(z.getinfo(name).compress_type==ZIP_STORED,name+" 不可直接映射")
             with z.open(name) as f:
                 require(digest(f)==sha,"数据校验失败 " + name)
-        for lib in LIBS:
-            require(z.read(lib)==base.read(lib),"运行库不一致 " + lib)
+        require(z.read(CPU)==base.read(CPU),"CPU 运行库不一致")
+        renderer=z.read(PREVIEW)
+        require(hashlib.sha256(renderer).hexdigest()==INPUTS[STOCK],"原版操作界面运行库不一致")
+        require(b"(IIJ)J" in renderer and b"(IIJZ)J" not in renderer,"触控回调签名不匹配")
         dex=z.read("classes.dex")
-        for marker in (b"mc2/data.bin", b"mc2/guest.bin", b"mc2/opening.mp4", b"controlSizes", b"weaponGesture"):
+        for marker in (b"controlSizes", b"buttonSizes", b"saveButtonSizes"):
+            require(marker not in dex and marker not in renderer,"残留自制按键缩放 " + marker.decode())
+        for marker in (b"mc2/data.bin", b"mc2/guest.bin", b"mc2/opening.mp4"):
             require(marker in dex, "缺少启动标记 " + marker.decode())
         require(b"Landroid/webkit/WebView;" not in dex,"出现旧导入页")
         with apk.open("rb") as raw:

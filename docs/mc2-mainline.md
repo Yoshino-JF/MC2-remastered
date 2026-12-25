@@ -1,5 +1,20 @@
 # MC2 单机兼容版进度
 
+## 2026-12-25 直装版 0.8.12-standalone · 原版操作界面
+
+- 成品 `out/standalone/MC2-0.8.12-standalone.apk`。Android 17 离线模拟器 1564×720 上从 0.8.11 覆盖安装通过。第一关三键导航下拖动蹲伏键、接受后点击新位置蹲下、重置并返回关卡均通过。全面屏手势可能截走从最底部上滑的操作。运行中切换系统导航模式时窗口重建，曾显示游戏停止，重启可继续。未测实体手机。
+- 沿用包名和签名，版本码 46。关卡内从暂停 → 选项 → 控制 → 自定义调整位置。游戏负责绘制按键、判断触点和读写原版布局。保留已有的 `CustomHud0.bin`。不再读取或写入 `rd-live` 的 `controlSizes`、`buttonSizes`。不启用额外的第三指借位切枪。
+- `一键打包黑色飞马.cmd` 沿用 0.8.8 基包的 CPU 库和工作室片头。画质增强和宽屏仍开启。打包输入新增 `out/rd-preview/libretro_preview-stock.so`，摘要由 `tools/build-standalone.py` 校验。历史 `-TouchPreview` 仅供旧版实验复现。
+- 要在完整工作区重新生成该库，可用 PowerShell 7 运行下列命令。比对生成文件与打包脚本中的 SHA-256 后，将 `libretro_preview.so` 复制为上述打包输入。
+
+```powershell
+. ./env.ps1
+$work = 'cache-lab-' + [guid]::NewGuid().ToString('N')
+New-Item -ItemType Directory -Force "out/$work/lib/arm64-v8a"
+./native/preview/build-candidate.ps1 -Workspace $work -ShortCompare -Economy
+Get-FileHash "out/$work/lib/arm64-v8a/libretro_preview.so"
+```
+
 ## 2026-12-20 直装版 0.8.9-standalone
 
 - 成品在 `out/standalone/MC2-0.8.9-standalone.apk`，370,717,501 字节，SHA-256 为 `d41a18aaec2df1b2b1436cd30d5739d0791e71cc3fd22f8cace585f64995c829`。与 0.8.8 相同的包名、版本码 44、签名、ARM64 运行库及 profiles/mc2-105 存档路径。原有数据不清理，不要求联网权限。用本机测试签名，未对外发布。
